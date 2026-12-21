@@ -305,7 +305,7 @@ async function iniciar() {
       sb.from('contatos').select('id,nome').in('tipo', ['responsavel', 'veterinario', 'inseminador']).eq('ativo', true).order('nome'),
       sb.from('fazendas').select('*').order('id'),
       fetchAll(() => sb.from('pastos').select('id,nome,fazenda_id,ativo').order('nome')),
-      fetchAll(() => sb.from('animais').select('id,brinco,nome,tipo').or('tipo.eq.semen,reprodutor.eq.true').eq('situacao', 'ativo').order('brinco')),
+      fetchAll(() => sb.from('animais').select('id,brinco,nome,tipo,raca_id').or('tipo.eq.semen,reprodutor.eq.true').eq('situacao', 'ativo').order('brinco')),
       sb.from('produtos_sanitarios').select('id,nome,tipo,doses,sexo').eq('ativo', true).order('nome'),
       sb.from('protocolos').select('id,nome').eq('ativo', true).order('nome')
     ]);
@@ -1239,10 +1239,11 @@ const diasEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 const somaDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 async function cachePrenhes(forcar) {
   const k = 'jr_parto_' + S.fazAtual; let c = await IDB.get(k);
-  if (c && !forcar && Date.now() - c.ts < 6 * 3600e3) return c;
+  if (c && c.nb && !forcar && Date.now() - c.ts < 6 * 3600e3) return c;
   if (!navigator.onLine) return c;
   try {
-  const vacas = await fetchAll(() => sb.from('animais').select('id,brinco,chip,sisbov,data_nascimento,pasto_id').eq('fazenda_id', S.fazAtual).eq('situacao', 'ativo').eq('sexo', 'F').eq('status_repro', 'prenhe').order('brinco'));
+  const nb = (await fetchAll(() => sb.from('animais').select('brinco').eq('fazenda_id', S.fazAtual).eq('tipo', 'animal').gte('data_nascimento', somaDias(hoje(), -500)))).map(x => x.brinco);
+  const vacas = await fetchAll(() => sb.from('animais').select('id,brinco,chip,sisbov,data_nascimento,pasto_id,raca_id').eq('fazenda_id', S.fazAtual).eq('situacao', 'ativo').eq('sexo', 'F').eq('status_repro', 'prenhe').order('brinco'));
   const ids = vacas.map(v => v.id), desde = somaDias(hoje(), -560); let cob = [], par = [], ef = [];
   for (let i = 0; i < ids.length; i += 200) { const ch = ids.slice(i, i + 200);
     const [a, b, e] = await Promise.all([
@@ -1252,11 +1253,32 @@ async function cachePrenhes(forcar) {
     cob.push(...a); par.push(...b); ef.push(...e); }
   const est = await fetchAll(() => sb.from('estacoes_monta').select('id,safra,inicio').eq('fazenda_id', S.fazAtual).eq('tipo', 'repasse'));
   const et = est.length ? await fetchAll(() => sb.from('estacao_touros').select('estacao_id,touro_id,touro:animais(nome,brinco)').in('estacao_id', est.map(e => e.id))) : [];
-  c = { ts: Date.now(), vacas, cob: cob.map(x => ({ i: x.id, f: x.femea_id, d: x.data, t: x.tipo, tr: x.touro_id, tn: x.touro?.nome || x.touro?.brinco || '', g: x.dg2_resultado || x.dg1_resultado })),
+  c = { ts: Date.now(), nb, vacas, cob: cob.map(x => ({ i: x.id, f: x.femea_id, d: x.data, t: x.tipo, tr: x.touro_id, tn: x.touro?.nome || x.touro?.brinco || '', g: x.dg2_resultado || x.dg1_resultado })),
     par: par.map(x => [x.femea_id, x.data]), ef: ef.map(x => [x.femea_id, x.estacao_id]), est: est.map(e => ({ i: e.id, s: e.safra })), et: et.map(x => ({ e: x.estacao_id, tr: x.touro_id, tn: x.touro?.nome || x.touro?.brinco || '' })) };
   IDB.set(k, c);
   return c;
   } catch (e) { if (c && ehTemp(e)) return c; throw e; }
+}
+/* raça da cria: Nelore x Nelore = Nelore; Nelore x Angus = Angus; Nelore x outra = Cruzamento */
+const RACA = { nelore: 236, angus: 201, cruz: 262 };
+const grupoRaca = id => [236, 237].includes(id) ? 'nelore' : [201, 242].includes(id) ? 'angus' : id ? 'outra' : null;
+function racaCria(maeR, paiR) {
+  const m = grupoRaca(maeR), p = grupoRaca(paiR);
+  if (!m && !p) return '';
+  if (!p || !m) { const g = p || m; return g === 'outra' ? RACA.cruz : RACA[g]; } // um lado desconhecido: segue o conhecido
+  if (m === 'nelore' && p === 'nelore') return RACA.nelore;
+  if ((m === 'nelore' && p === 'angus') || (m === 'angus' && p === 'nelore') || (m === 'angus' && p === 'angus')) return RACA.angus;
+  return RACA.cruz;
+}
+/* número do bezerro: letra da fazenda + 4 números; par = fêmea, ímpar = macho; continua do maior já usado */
+function proxBrinco(nb, sexo) {
+  const m = new Map(), usados = new Set((nb || []).map(normB));
+  (nb || []).forEach(b => { const x = /^([A-Z]) ?(\d{4})$/.exec(normB(b)); if (!x) return; const o = m.get(x[1]) || { c: 0, par: -1, imp: -1 }, n = +x[2]; o.c++; if (n % 2) o.imp = Math.max(o.imp, n); else o.par = Math.max(o.par, n); m.set(x[1], o); });
+  if (!m.size) return '';
+  const [L, o] = [...m.entries()].sort((a, b) => b[1].c - a[1].c)[0];
+  let n = sexo === 'F' ? (o.par >= 0 ? o.par + 2 : o.imp + 1) : (o.imp >= 0 ? o.imp + 2 : o.par + 1);
+  while (usados.has(L + ' ' + String(n).padStart(4, '0'))) n += 2;
+  return n > 9999 ? '' : L + ' ' + String(n).padStart(4, '0');
 }
 function cicloVaca(c, v) {
   const ult = c.par.filter(p => p[0] === v.id).map(p => p[1]).sort().pop() || '0000';
@@ -1284,15 +1306,22 @@ function paiProvavel(c, v, dataParto) {
 }
 async function formParto(f) {
   f.innerHTML = `<div class="row" style="justify-content:space-between"><span id="ppre" class="mut">Carregando vacas prenhes…</span><button type="button" class="sec" id="patu" style="min-height:36px;padding:4px 12px">Atualizar</button></div>
+   <div><label for="fd">Data do parto</label><input id="fd" type="date" value="${hoje()}"></div>
    <div><label for="pb">Vaca (brinco ou chip)</label><input id="pb" class="big" style="font-size:26px;min-height:56px" autocomplete="off" autocapitalize="characters" placeholder="Digite ou passe o leitor"></div>
    <div id="plist"></div><div id="pcard"></div>
    <div id="pcampos" class="hide" style="display:flex;flex-direction:column;gap:14px">
-    <div class="grid" style="grid-template-columns:1fr 1fr"><div><label for="fd">Data do parto</label><input id="fd" type="date" value="${hoje()}"></div><div><label for="fti">Tipo</label><select id="fti"><option value="normal">Normal</option><option value="distocico">Difícil</option><option value="cesarea">Cesárea</option><option value="aborto">Aborto</option><option value="natimorto">Natimorto</option></select></div></div>
-    <div id="pcria"><label for="fcb">Brinco da cria</label><input id="fcb" autocapitalize="characters" autocomplete="off"></div>
-    <div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Sexo da cria</label><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="sec" data-sx="F">Fêmea</button><button type="button" class="sec" data-sx="M">Macho</button></div></div><div><label for="fcp">Peso ao nascer (kg)</label><input id="fcp" inputmode="decimal"></div></div>
+    <div id="pcria" style="display:flex;flex-direction:column;gap:14px">
+     <div><label>Sexo da cria</label><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="sec" data-sx="F" style="min-height:52px;font-size:18px">Fêmea</button><button type="button" class="sec" data-sx="M" style="min-height:52px;font-size:18px">Macho</button></div></div>
+     <div><label for="fcb">Número do bezerro</label><input id="fcb" style="font-size:22px;font-weight:700;font-family:var(--fd)" autocapitalize="characters" autocomplete="off" placeholder="Escolha o sexo"></div>
+     <div><label>Cor</label><div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="sec" data-cor="104" style="min-height:52px;font-size:18px">Branca</button><button type="button" class="sec" data-cor="105" style="min-height:52px;font-size:18px">Cinza</button></div></div>
+     <div><label for="fra">Raça</label><select id="fra"><option value="">— escolha —</option><option value="236">Nelore</option><option value="201">Angus</option><option value="262">Cruzamento</option></select><p class="mut" id="frai" style="margin:4px 0 0"></p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><div><label for="fti">Tipo</label><select id="fti"><option value="normal">Normal</option><option value="distocico">Difícil</option><option value="cesarea">Cesárea</option><option value="aborto">Aborto</option><option value="natimorto">Natimorto</option></select></div><div id="pcpw"><label for="fcp">Peso ao nascer (kg)</label><input id="fcp" inputmode="decimal"></div></div>
     <div><label for="fpai">Pai</label><select id="fpai"></select></div>
    </div>`;
-  let C = null, V = null, P = null, sx = null, nP = 0;
+  let C = null, V = null, P = null, sx = null, cor = null, nP = 0;
+  const numAuto = () => { if (!sx || (fcb.value && fcb.dataset.auto !== '1')) return; const n = proxBrinco(C?.nb, sx); fcb.value = n; fcb.dataset.auto = n ? '1' : ''; };
+  const racaAuto = () => { if (!V) return; const pid = fpai.value === 'auto' ? P?.pai : fpai.value === 'multi' ? null : +fpai.value; const pr = S.touros.find(t => t.id === pid)?.raca_id; const r = racaCria(V.raca_id, pr); fra.value = r ? String(r) : ''; frai.textContent = r ? 'Calculada pela raça do pai e da mãe. Pode trocar.' : 'Raça do pai e da mãe não cadastrada: escolha.'; };
   const tn = x => esc(x.nome || x.brinco);
   const carregar = async forcar => { ppre.textContent = 'Carregando vacas prenhes…'; try { C = await cachePrenhes(forcar); } catch (e) { C = null; ppre.innerHTML = `<span style="color:var(--eink)">${esc(e.message)}</span>`; return; }
     if (!C) { ppre.innerHTML = '<span style="color:var(--eink)">Sem internet e sem lista salva. Abra com sinal uma vez.</span>'; return; }
@@ -1310,26 +1339,31 @@ async function formParto(f) {
     fpai.innerHTML = `<option value="auto">${esc(P.nome || '— escolha —')} (${esc(P.origem)})</option><option value="multi">Reprodutor múltiplo</option>${S.touros.map(t => `<option value="${t.id}">${tn(t)}</option>`).join('')}`;
     pcard.innerHTML = `<div class="card" style="border-left:5px solid ${P.aviso ? 'var(--gold)' : 'var(--g2)'}"><div class="row" style="justify-content:space-between"><b style="font-size:24px;font-family:var(--fd)">${esc(V.brinco)}</b><button type="button" class="sec" id="ptroca" style="min-height:34px;padding:4px 12px">Trocar vaca</button></div>
       <p style="margin:6px 0 0">Pai provável: <b>${esc(P.nome || '—')}</b> <span class="chip ${P.aviso ? 'w' : 'g'}">${esc(P.origem)}</span></p><p class="mut" style="margin:4px 0 0">${esc(P.txt)}</p>${(() => { const cb = P.cob ? C.cob.find(x => x.i === P.cob) : C.cob.filter(x => x.f === V.id).sort((a, b) => b.d < a.d ? -1 : 1)[0]; if (!cb) return ''; const g = diasEntre(cb.d, fd.value), fora = g < 270 || g > 305; return `<p style="margin:6px 0 0">Gestação: <b style="font-size:20px;${fora ? 'color:#9a6a00' : ''}">${g} dias</b> <span class="mut">${P.cob ? 'desde a ' + esc(P.origem) : 'desde a última cobertura'} (${fmtD(cb.d)})</span></p>`; })()}</div>`;
-    fpai.closest('div').classList.toggle('hide', !V.fora);
+    fpai.closest('div').classList.toggle('hide', !V.fora); racaAuto();
     ptroca.onclick = () => { V = null; pcard.innerHTML = ''; pcampos.classList.add('hide'); pb.value = ''; listar(); pb.focus(); }; };
-  const escolher = v => { V = v; plist.innerHTML = ''; pb.value = v.brinco; pcampos.classList.remove('hide'); mostrarPai(); fcb.focus(); };
+  const escolher = v => { V = v; plist.innerHTML = ''; pb.value = v.brinco; pcampos.classList.remove('hide'); mostrarPai(); };
+  fpai.onchange = racaAuto; fcb.oninput = () => { fcb.dataset.auto = ''; };
   fd.onchange = () => V && mostrarPai();
-  fti.onchange = () => pcria.style.display = ['aborto', 'natimorto'].includes(fti.value) ? 'none' : '';
-  f.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sx = b.dataset.sx; f.querySelectorAll('[data-sx]').forEach(x => x.className = x === b ? 'pri' : 'sec'); });
+  fti.onchange = () => { const m = ['aborto', 'natimorto'].includes(fti.value); pcria.style.display = m ? 'none' : 'flex'; pcpw.style.display = m ? 'none' : ''; };
+  f.querySelectorAll('[data-sx]').forEach(b => b.onclick = () => { sx = b.dataset.sx; f.querySelectorAll('[data-sx]').forEach(x => x.className = x === b ? 'pri' : 'sec'); numAuto(); });
+  f.querySelectorAll('[data-cor]').forEach(b => b.onclick = () => { cor = +b.dataset.cor; f.querySelectorAll('[data-cor]').forEach(x => x.className = x === b ? 'pri' : 'sec'); });
   pb.oninput = () => { V = null; pcard.innerHTML = ''; pcampos.classList.add('hide'); listar(); };
   pb.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const b = plist.querySelector('[data-v]'); if (b && plist.querySelectorAll('[data-v]').length === 1 || (b && normB(pb.value) === normB(C.vacas.find(v => v.id === +b.dataset.v).brinco))) b.click(); } };
   patu.onclick = () => carregar(true);
   rodape(f, 'Salvar parto', async () => {
     if (!V) throw new Error('Escolha a vaca');
     const viva = !['aborto', 'natimorto'].includes(fti.value);
-    if (viva && !fcb.value.trim()) throw new Error('Digite o brinco da cria');
     if (viva && !sx) throw new Error('Escolha o sexo da cria');
+    if (viva && !fcb.value.trim()) throw new Error('Digite o número do bezerro');
+    if (viva && !cor) throw new Error('Escolha a cor');
+    if (viva && !fra.value) throw new Error('Escolha a raça');
     checaData(fd.value, P, 'p');
     let pai = P.pai, origem = P.origem; if (fpai.value === 'multi') { pai = null; origem = 'Reprodutor múltiplo'; } else if (fpai.value !== 'auto') { pai = +fpai.value; origem = 'Escolhido no parto'; }
-    const r = await salvar({ t: 'rpc', fn: 'registrar_parto', args: { p_mae: V.id, p_data: fd.value, p_tipo: fti.value, p_brinco_cria: viva ? normB(fcb.value) : null, p_sexo_cria: viva ? sx : 'F', p_peso_cria: fcp.value ? +fcp.value.replace(',', '.') : null, p_obs: null, p_pai: pai, p_pai_origem: origem, p_cobertura: P.cob || null } });
+    const r = await salvar({ t: 'rpc', fn: 'registrar_parto', args: { p_mae: V.id, p_data: fd.value, p_tipo: fti.value, p_brinco_cria: viva ? normB(fcb.value) : null, p_sexo_cria: viva ? sx : 'F', p_peso_cria: fcp.value ? +fcp.value.replace(',', '.') : null, p_obs: null, p_pai: pai, p_pai_origem: origem, p_cobertura: P.cob || null, p_raca: viva ? +fra.value : null, p_pelagem: viva ? cor : null } });
+    if (viva && C) { (C.nb = C.nb || []).push(normB(fcb.value)); IDB.set('jr_parto_' + S.fazAtual, C); }
     if (C && !V.fora) { C.vacas = C.vacas.filter(v => v.id !== V.id); IDB.set('jr_parto_' + S.fazAtual, C); ppre.textContent = `${fmtN(C.vacas.length)} vacas prenhes`; }
     nP++; ppre.textContent += ` · ${nP} ${nP === 1 ? 'parto lançado' : 'partos lançados'} agora`; sinal(true);
-    V = null; sx = null; pcard.innerHTML = ''; pcampos.classList.add('hide'); pb.value = ''; fcb.value = ''; fcp.value = ''; f.querySelectorAll('[data-sx]').forEach(x => x.className = 'sec'); listar(); pb.focus(); return r;
+    V = null; sx = null; cor = null; pcard.innerHTML = ''; pcampos.classList.add('hide'); pb.value = ''; fcb.value = ''; fcb.dataset.auto = ''; fcp.value = ''; fra.value = ''; frai.textContent = ''; f.querySelectorAll('[data-sx],[data-cor]').forEach(x => x.className = 'sec'); listar(); pb.focus(); return r;
   });
   carregar(false);
 }
@@ -1427,7 +1461,7 @@ function formManejo(f) {
   const cfg = () => {
     let h = `<div class="grid" style="grid-template-columns:1fr 1fr"><div><label for="mjd">Data</label><input id="mjd" type="date" value="${hoje()}"></div><div><label for="mjp">Pasto onde está o lote</label><select id="mjp"><option value="">— do animal —</option>${pastoOpts()}</select></div></div>
       <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:0"><input type="checkbox" id="mjconf" style="width:22px;height:22px;min-height:0"> Conferir contra a lista do pasto (mostra quem faltou)</label>`;
-    if (sel.has('vacina')) h += `<div><label>Vacinas e produtos</label><div style="display:flex;flex-direction:column;gap:8px">${[...S.produtos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(p => `<div class="vacbox" style="border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px"><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;font-weight:600;margin:0"><input type="checkbox" class="mjv" value="${p.id}" style="width:22px;height:22px;min-height:0"> ${esc(p.nome)}${(p.doses || 1) > 1 ? ' <span class="mut">(' + p.doses + ' doses, numera sozinho)</span>' : ''}</label>
+    if (sel.has('vacina')) h += `<div><label>Vacinas</label><div style="display:flex;flex-direction:column;gap:8px">${S.produtos.filter(p => /^(aftosa|brucelose|carb[uú]nculo|bopriva)$/i.test(p.nome.trim())).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(p => `<div class="vacbox" style="border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px"><label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;font-weight:600;margin:0"><input type="checkbox" class="mjv" value="${p.id}" style="width:22px;height:22px;min-height:0"> ${esc(p.nome)}${(p.doses || 1) > 1 ? ' <span class="mut">(' + p.doses + ' doses, numera sozinho)</span>' : ''}</label>
         <div class="grid hide" data-vd="${p.id}" style="grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><div><label>Partida</label><input data-pa="${p.id}"></div><div><label>Fabricação</label><input type="date" data-fa="${p.id}"></div><div><label>Vencimento</label><input type="date" data-ve="${p.id}"></div></div></div>`).join('')}</div></div>
       <div><label for="mjr">Responsável pela aplicação</label><select id="mjr"><option value="">— escolha —</option>${(S.resp || []).map(r => `<option value="${r.id}">${esc(r.nome)}</option>`).join('')}</select></div>`;
     if (sel.has('pesagem')) h += `<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:0"><input type="checkbox" id="mjap" style="width:22px;height:22px;min-height:0"> Aparte por peso</label><div id="mjapb" class="hide" style="display:flex;flex-direction:column;gap:6px"></div>`;
