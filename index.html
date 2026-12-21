@@ -163,6 +163,10 @@ td a[data-id],td a[data-fi]{color:var(--ink);text-decoration:none}td a[data-id]:
 .side .drop button{color:var(--ink);font-size:14px}.side .drop button:hover,.side .drop button.atual{background:var(--g3);color:var(--g)}.side .drop button.atual{box-shadow:inset 3px 0 0 var(--gold)}
 .side .drop2{position:static;display:none;background:#f6f8f7;border-radius:8px;margin:2px 0 4px;padding:4px 0 4px 8px}.side .sub:hover>.drop2,.side .sub.open>.drop2{display:block}
 .side .sub:hover>.subb,.side .sub.open>.subb{background:var(--g3);color:var(--g)}
+.menus{display:flex;flex-wrap:wrap;gap:0;align-items:center}.topbar .menus .mnu>button{padding:8px 9px;font-size:14.5px}.topbar .brand h2{white-space:nowrap}#tfaz{margin:0 10px 0 6px!important}
+.topbar .mnu.atual>button{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.topbar .drop{max-height:none}.topbar .drop::before{content:'';position:absolute;left:0;right:0;top:-6px;height:6px}
+.topbar .drop2{max-height:70vh;overflow-y:auto}
 .mjg{margin:4px 0 6px;font-size:13px;font-weight:700;color:var(--g);text-transform:none}
 #pc{display:flex;flex-direction:column;gap:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -376,18 +380,16 @@ function shellDesktop() {
   $app.innerHTML = `<header class="topbar">
     <div class="brand"><div class="logo">JR</div><h2>Bovinos JR</h2></div>
     <button id="tfaz" title="Trocar fazenda">${esc((fazSel()[0]?.nome || '—').replace(/^Fazenda /, ''))}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.5"><path d="m6 9 6 6 6-6"/></svg></button>
-    <form id="fpq" style="margin-left:auto;flex:0 1 300px;min-width:150px"><label for="pq" class="hide">Pesquisa do animal</label><input id="pq" placeholder="Buscar brinco, chip ou SISBOV" style="font-size:14px"></form>
+    <nav class="menus" aria-label="Menu principal">${MENUS.map(([n, it], i) => `<div class="mnu"><button aria-expanded="false" aria-haspopup="true" data-m="${i}">${n}</button><div class="drop hide" role="menu">${ordM(it).map(([k, l]) => Array.isArray(l) ? `<div class="sub"><button role="menuitem" aria-haspopup="true" class="subb">${esc(k)}<span aria-hidden="true">›</span></button><div class="drop2" role="menu">${l.map(([k2, l2]) => `<button role="menuitem" data-v="${esc(k2)}">${esc(l2)}</button>`).join('')}</div></div>` : `<button role="menuitem" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</nav>
+    <form id="fpq" style="margin-left:auto;flex:0 1 230px;min-width:150px"><label for="pq" class="hide">Pesquisa do animal</label><input id="pq" placeholder="Buscar brinco, chip ou SISBOV" style="font-size:14px"></form>
     <span class="avatar" title="${esc(S.perfil.nome)}">${esc((S.perfil.nome || '?').trim()[0].toUpperCase())}</span>
-   </header><div class="lay ${localStorage.getItem('jr_mini') ? 'mini' : ''}"><aside class="side"><button class="sidet" id="sidet" title="Recolher / abrir menu">☰</button>
-    ${MENUS.map(([n, it], i) => `<div class="mnu"><button aria-expanded="false" aria-haspopup="true" data-m="${i}">${n}</button><div class="drop hide" role="menu">${ordM(it).map(([k, l]) => Array.isArray(l) ? `<div class="sub"><button role="menuitem" aria-haspopup="true" class="subb">${esc(k)}<span aria-hidden="true">›</span></button><div class="drop2" role="menu">${l.map(([k2, l2]) => `<button role="menuitem" data-v="${esc(k2)}">${esc(l2)}</button>`).join('')}</div></div>` : `<button role="menuitem" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</aside>
-   <div class="laym"><nav class="short" aria-label="Atalhos">${ATALHOS.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join('')}</nav>
-   <main class="main" id="main" style="max-width:1500px"></main></div></div>`;
-  sidet.onclick = e => { e.stopPropagation(); const l = document.querySelector('.lay'); l.classList.toggle('mini'); l.classList.contains('mini') ? localStorage.setItem('jr_mini', 1) : localStorage.removeItem('jr_mini'); };
+   </header><nav class="short" aria-label="Atalhos">${ATALHOS.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join('')}</nav>
+   <main class="main" id="main" style="max-width:1500px"></main>`;
   const fecha = () => document.querySelectorAll('.mnu').forEach(x => { x.querySelector('.drop').classList.add('hide'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
-  document.querySelectorAll('.mnu>button').forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.nextElementSibling, ab = d.classList.contains('hide'); fecha(); if (ab) { d.classList.remove('hide'); b.setAttribute('aria-expanded', 'true'); } });
+  document.querySelectorAll('.mnu>button').forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.nextElementSibling; fecha(); d.classList.remove('hide'); b.setAttribute('aria-expanded', 'true'); }); // abre sempre (o passar do mouse já abre; clicar não pode fechar)
   document.querySelectorAll('.drop button[data-v], .short button').forEach(b => b.onclick = e => { e.stopPropagation(); fecha(); irPara(b.dataset.v); });
   document.querySelectorAll('.drop button[data-v]').forEach(b => { if (b.dataset.v === S.view) { b.classList.add('atual'); b.closest('.mnu').classList.add('atual'); } });
-  document.querySelectorAll('.side .mnu').forEach(x => { x.onmouseenter = () => { fecha(); x.querySelector('.drop').classList.remove('hide'); }; x.onmouseleave = () => { x.querySelector('.drop').classList.add('hide'); x.querySelectorAll('.sub').forEach(y => y.classList.remove('open')); }; });
+  document.querySelectorAll('.topbar .mnu').forEach(x => { x.onmouseenter = () => { fecha(); x.querySelector('.drop').classList.remove('hide'); }; x.onmouseleave = () => { x.querySelector('.drop').classList.add('hide'); x.querySelectorAll('.sub').forEach(y => y.classList.remove('open')); }; });
   document.querySelectorAll('.subb').forEach(b => b.onclick = e => { e.stopPropagation(); const o = b.parentElement.classList.contains('open'); b.closest('.drop').querySelectorAll('.sub').forEach(x => x.classList.remove('open')); if (!o) b.parentElement.classList.add('open'); });
   document.onclick = fecha; tfaz.onclick = escolherFazenda;
   fpq.onsubmit = e => { e.preventDefault(); S.__bq = pq.value.trim(); S.__bs = ''; S.view = 'busca'; render(); };
