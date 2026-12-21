@@ -1,0 +1,16 @@
+{
+  "name": "Bovinos JR",
+  "short_name": "Bovinos JR",
+  "description": "Coletor de lançamentos do rebanho das Fazendas JR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#163d2e",
+  "theme_color": "#1f4d3a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
