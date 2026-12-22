@@ -167,6 +167,10 @@ td a[data-id],td a[data-fi]{color:var(--ink);text-decoration:none}td a[data-id]:
 .topbar .mnu.atual>button{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
 .topbar .drop{max-height:none}.topbar .drop::before{content:'';position:absolute;left:0;right:0;top:-6px;height:6px}
 .topbar .drop2{max-height:70vh;overflow-y:auto}
+.cwrap{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow-y:auto;padding:2px}
+.cchip{min-height:36px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #c6d2ca;font-weight:600;font-size:14px;color:var(--ink)}
+.cchip:hover{border-color:var(--g2)}.cchip.on{background:var(--g);border-color:var(--g);color:#fff}
+.cmsum{cursor:pointer;font-weight:600;color:var(--g2);padding:6px 0}
 .mjg{margin:4px 0 6px;font-size:13px;font-weight:700;color:var(--g);text-transform:none}
 #pc{display:flex;flex-direction:column;gap:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -361,14 +365,14 @@ const MENUS = [
     ['Movimentação interna', [['r:movfaz', 'Entre fazendas'], ['r:movpasto', 'Entre localidades']]],
     ['Manejo', [['r:pesagens', 'Pesagens'], ['r:vacinas', 'Vacinas e tratamentos']]],
     ['Outros', [['x:As GTAs ainda não foram trazidas do MultBovinos.', 'GTAs'], ['x:Alteração em grupo está na fase 2.', 'Alterações em grupo']]]]],
-  ['Estoque de animais', [['painel', 'Painel do rebanho'], ['estoque', 'Por pasto e categoria'], ['arquivo', 'Arquivo e inventário']]],
+  ['Estoque de animais', [['consulta', 'Consulta de animais'], ['painel', 'Painel do rebanho'], ['estoque', 'Por pasto e categoria'], ['arquivo', 'Arquivo e inventário']]],
   ['SISBOV', [['sisbov', 'Animais SISBOV (Papaiz)'], ['sisbovpend', 'Pendências'], ['x:Arquivo para a certificadora — preciso do modelo da certificadora', 'Arquivo para a certificadora'], ['cnpj', 'Vendas via CNPJ']]],
   ['Relatórios', [['reproducao', 'Prenhez por touro'], ['r:insem', 'Prenhez por inseminador'], ['r:partos', 'Partos e natalidade'], ['r:pesagens', 'Pesagens e ganho de peso'], ['r:desmama', 'Desmama'], ['vlotes', 'Vendas por lote'], ['r:vendas', 'Vendas (por animal)'], ['r:mortes', 'Mortes'], ['r:vacinas', 'Vacinas aplicadas'], ['reabs', 'Reabsorções']]],
   ['Gráficos', [['x:Gráficos ficam para a próxima versão', 'Em breve']]],
   ['Sistema', [['Lançar pelo computador', [['importar', 'Importar planilha de IATF'], ['compra', 'Compra / entrada'], ['lancar', 'Lançamentos (tela do celular)']]], ['usuarios', 'Usuários e acessos'], ['historico', 'Histórico de alterações'], ['backup', 'Backup (baixar tudo)'], ['sair', 'Sair']]]
 ];
 const ordM = it => [...it].sort((a, b) => a[0] === 'sair' ? 1 : b[0] === 'sair' ? -1 : (Array.isArray(a[1]) ? a[0] : a[1]).localeCompare(Array.isArray(b[1]) ? b[0] : b[1], 'pt')).map(x => Array.isArray(x[1]) ? [x[0], ordM(x[1])] : x);
-const ATALHOS = [['femeas', 'Fêmeas'], ['machos', 'Machos'], ['est_iatf', 'Estação IATF'], ['est_rep', 'Repasse'], ['r:coberturas', 'Coberturas'], ['r:dg', 'DG'], ['r:partos', 'Partos'], ['r:pesagens', 'Pesagens'], ['vlotes', 'Vendas']];
+const ATALHOS = [['consulta', 'Consulta'], ['femeas', 'Fêmeas'], ['machos', 'Machos'], ['est_iatf', 'Estação IATF'], ['est_rep', 'Repasse'], ['r:coberturas', 'Coberturas'], ['r:dg', 'DG'], ['r:partos', 'Partos'], ['r:pesagens', 'Pesagens'], ['vlotes', 'Vendas']];
 function irPara(v) {
   if (v === 'sair') return logout();
   if (v === 'trocafaz') return escolherFazenda();
@@ -399,7 +403,7 @@ function shellDesktop() {
   if (v.startsWith('t:')) return vTabela(m, v.slice(2));
   if (v.startsWith('r:')) return vRelatorio(m, v.slice(2));
   ({ painel: vPainel, busca: vAnimais, animais: vAnimais, femeas: m2 => vLista(m2, 'F'), machos: m2 => vLista(m2, 'M'), touros: vTouros, reproducao: vRepro, importar: vImportar,
-     compra: vCompra, estoque: vEstoque, arquivo: vArquivo, sisbov: m2 => vSisbov(m2, false), sisbovpend: m2 => vSisbov(m2, true), cnpj: vCnpj, vlotes: vVendasLotes, estacoes: vEstacoes, est_iatf: m2 => vEstacoes(m2, 'iatf'), est_rep: m2 => vEstacoes(m2, 'repasse'), usuarios: vUsuarios, historico: vHistorico, lancar: vLancarDesk, reabs: vReabs, backup: vBackup }[v] || vPainel)(m);
+     compra: vCompra, estoque: vEstoque, arquivo: vArquivo, sisbov: m2 => vSisbov(m2, false), sisbovpend: m2 => vSisbov(m2, true), cnpj: vCnpj, vlotes: vVendasLotes, estacoes: vEstacoes, est_iatf: m2 => vEstacoes(m2, 'iatf'), est_rep: m2 => vEstacoes(m2, 'repasse'), usuarios: vUsuarios, historico: vHistorico, lancar: vLancarDesk, reabs: vReabs, backup: vBackup, consulta: vConsulta }[v] || vPainel)(m);
 }
 
 /* ---------- painel ---------- */
@@ -984,6 +988,104 @@ const EXTRA = {
     });
   }
 };
+
+
+/* ---------- Consulta de animais: 4 filtros na frente + "Mais filtros" ---------- */
+const CONS_CATS = ['Vaca', 'Novilha', 'Bezerra', 'Bezerro', 'Garrote', 'Boi', 'Touro'];
+const CONS_REP = [['prenhe', 'Prenhe'], ['vazia', 'Vazia'], ['inseminada', 'Inseminada'], ['parida', 'Parida']];
+const CONS_MAIS = [ // [id, rótulo, tipo]
+  ['idade', 'Idade (meses)', 'faixa'], ['nasc', 'Nascimento', 'datas'], ['peso', 'Último peso (kg)', 'faixa'], ['dpeso', 'Data da pesagem', 'datas'],
+  ['raca', 'Raça', 'raca'], ['pel', 'Pelagem', 'pel'], ['brinco', 'Brinco (ex.: D 6000 até D 6200)', 'texto2'], ['sisbov', 'SISBOV', 'temnao'], ['chip', 'Chip eletrônico', 'temnao'],
+  ['pai', 'Pai (nome ou brinco)', 'texto'], ['mae', 'Mãe (brinco)', 'texto'], ['partos', 'Nº de partos', 'faixa'], ['uparto', 'Último parto', 'datas'], ['udg', 'Último DG', 'datas'],
+  ['est', 'Estação de monta', 'est'], ['desm', 'Desmamados', 'simnao'], ['ddesm', 'Período de desmama', 'datas'], ['entr', 'Tipo de entrada', 'entr']];
+async function vConsulta(m) {
+  const F = S.__cons = S.__cons || { cat: [], rep: [], loc: [], sit: 'ativo', x: {} };
+  const ler = () => { try { return JSON.parse(localStorage.getItem('jr_cons_salvos') || '[]'); } catch { return []; } };
+  const pastos = S.pastos.filter(p => p.fazenda_id === S.fazAtual && p.ativo).sort((a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true }));
+  let ests = []; try { ests = (await sb.from('estacoes_monta').select('id,nome,tipo,safra').eq('fazenda_id', S.fazAtual).order('inicio', { ascending: false, nullsFirst: false }).limit(80)).data || []; } catch {}
+  const chip = (g, v, l, on) => `<button type="button" class="cchip ${on ? 'on' : ''}" data-cg="${g}" data-cv="${esc(v)}">${esc(l)}</button>`;
+  const ctl = ([id, , t]) => { const v = F.x[id] || {}, i2 = (a, ph, tp) => `<input data-x="${id}" data-k="${a}" type="${tp || 'text'}" placeholder="${ph}" value="${esc(v[a] ?? '')}">`;
+    if (t === 'faixa') return `<div class="row" style="flex-wrap:nowrap;gap:6px">${i2('de', 'de', 'number')}${i2('ate', 'até', 'number')}</div>`;
+    if (t === 'datas') return `<div class="row" style="flex-wrap:nowrap;gap:6px">${i2('de', '', 'date')}${i2('ate', '', 'date')}</div>`;
+    if (t === 'texto2') return `<div class="row" style="flex-wrap:nowrap;gap:6px">${i2('de', 'D 6000')}${i2('ate', 'D 6200')}</div>`;
+    if (t === 'texto') return i2('v', '');
+    const sel = opts => `<select data-x="${id}" data-k="v">${opts.map(([a, b]) => `<option value="${a}" ${String(v.v ?? '') === String(a) ? 'selected' : ''}>${b}</option>`).join('')}</select>`;
+    if (t === 'temnao') return sel([['', 'Todos'], ['s', 'Tem'], ['n', 'Não tem']]);
+    if (t === 'simnao') return sel([['', 'Todos'], ['s', 'Sim'], ['n', 'Não']]);
+    if (t === 'entr') return sel([['', 'Todos'], ['nasc', 'Nascido na fazenda'], ['compra', 'Compra'], ['transf', 'Transferência']]);
+    if (t === 'raca') return sel([['', 'Todas'], ...S.racas.map(r => [r.id, r.nome])]);
+    if (t === 'pel') return sel([['', 'Todas'], ...S.pelagens.map(r => [r.id, r.nome])]);
+    if (t === 'est') return sel([['', 'Todas'], ...ests.map(e => [e.id, (e.tipo === 'repasse' ? 'Repasse · ' : 'IATF · ') + e.nome])]);
+  };
+  const nMais = () => Object.values(F.x).filter(v => Object.values(v || {}).some(z => z !== '' && z != null)).length;
+  const tela = () => {
+    const sv = ler();
+    m.innerHTML = `<div class="row" style="justify-content:space-between"><h1>Consulta de animais · ${esc((fazSel()[0]?.nome || '').replace(/^Fazenda /, ''))}</h1></div>
+     ${sv.length ? `<div class="row" style="gap:6px"><span class="mut">Filtros salvos:</span>${sv.map((f, i) => `<span class="pres"><button type="button" data-sv="${i}">${esc(f.n)}</button><button type="button" data-svx="${i}" aria-label="Apagar">✕</button></span>`).join('')}</div>` : ''}
+     <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div><label>Localidade</label><div class="cwrap">${pastos.map(p => chip('loc', p.id, p.nome, F.loc.includes(String(p.id)))).join('') || '<span class="mut">Nenhuma localidade cadastrada</span>'}</div></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+       <div><label>Categoria</label><div class="cwrap">${CONS_CATS.map(c => chip('cat', c, c, F.cat.includes(c))).join('')}</div></div>
+       <div><label>Reprodução</label><div class="cwrap">${CONS_REP.map(([v, l]) => chip('rep', v, l, F.rep.includes(v))).join('')}</div></div>
+       <div style="max-width:220px"><label for="csit">Situação</label><select id="csit">${[['ativo', 'Ativos'], ['vendido', 'Vendidos'], ['morto', 'Mortos'], ['arquivo', 'Arquivo'], ['', 'Todos']].map(([v, l]) => `<option value="${v}" ${F.sit === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <details id="cmais" ${F.aberto ? 'open' : ''}><summary class="cmsum">Mais filtros${nMais() ? ` (${nMais()} em uso)` : ''}</summary>
+       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:10px">${CONS_MAIS.map(c => `<div><label>${esc(c[1])}</label>${ctl(c)}</div>`).join('')}</div></details>
+      <div class="row"><button type="button" class="pri" id="cbus" style="min-width:140px">Buscar</button><button type="button" class="sec" id="climp">Limpar</button><button type="button" class="sec" id="csal">Salvar filtro</button><button type="button" class="sec" id="cexp">Exportar Excel</button><span id="cnome"></span></div>
+     </div><div id="cres"></div>`;
+    m.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const L = F[b.dataset.cg], v = b.dataset.cv, i = L.indexOf(v); i < 0 ? L.push(v) : L.splice(i, 1); b.classList.toggle('on'); });
+    m.querySelectorAll('[data-x]').forEach(el => el.onchange = () => { (F.x[el.dataset.x] = F.x[el.dataset.x] || {})[el.dataset.k] = el.value; });
+    csit.onchange = () => F.sit = csit.value; cmais.ontoggle = () => F.aberto = cmais.open;
+    climp.onclick = () => { S.__cons = null; vConsulta(m); };
+    csal.onclick = () => { cnome.innerHTML = `<input id="cnm" placeholder="Nome do filtro (ex.: Novilhas P12)" style="width:240px"> <button type="button" class="pri" id="cnok">Salvar</button>`; cnm.focus();
+      cnok.onclick = () => { const n = cnm.value.trim(); if (!n) return; const sv2 = ler(); sv2.push({ n, f: JSON.parse(JSON.stringify(F)) }); localStorage.setItem('jr_cons_salvos', JSON.stringify(sv2)); tela(); if (rows.length) buscar(); }; };
+    m.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { S.__cons = JSON.parse(JSON.stringify(ler()[+b.dataset.sv].f)); vConsulta(m).then(() => cbus.click()); });
+    m.querySelectorAll('[data-svx]').forEach(b => b.onclick = () => { if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'apagar?'; return; } const sv2 = ler(); sv2.splice(+b.dataset.svx, 1); localStorage.setItem('jr_cons_salvos', JSON.stringify(sv2)); tela(); });
+    cbus.onclick = buscar; cexp.onclick = () => rows.length ? exportar('consulta_animais', COLS, rows) : buscar();
+  };
+  let rows = [];
+  const COLS = [{ l: 'Brinco', h: r => `<a href="#" data-fi="${r.id}"><b class="brinco">${esc(r.brinco)}</b></a>`, x: r => r.brinco }, { l: 'Categoria', x: r => r.categoria || '' }, { l: 'Localidade', x: r => r.pasto || '' },
+    { l: 'Idade (m)', n: 1, x: r => r.idade_meses ?? '' }, { l: 'Reprodução', x: r => r.status_repro || '', h: r => r.status_repro ? `<span class="st st-${esc(r.status_repro)}">${esc(r.status_repro)}</span>` : '' }, { l: 'Partos', n: 1, x: r => r.sexo === 'F' ? (r.n_partos ?? 0) : '' },
+    { l: 'Último peso', n: 1, x: r => r.ultimo_peso ? f1(r.ultimo_peso) + ' kg · ' + fmtD(r.data_ultimo_peso) : '' }, { l: 'SISBOV', x: r => r.sisbov || '' }];
+  const X = id => F.x[id] || {}, tem = v => v !== '' && v != null;
+  const ultimoPor = async (tab, col, campo, ids) => { const mp = new Map(); for (let i = 0; i < ids.length; i += 300) (await fetchAll(() => sb.from(tab).select(campo + ',' + col).in(campo, ids.slice(i, i + 300)).not(col, 'is', null).order('id'))).forEach(r => { if (!mp.has(r[campo]) || r[col] > mp.get(r[campo])) mp.set(r[campo], r[col]); }); return mp; };
+  const buscar = async () => {
+    cres.innerHTML = '<p class="mut">Buscando…</p>';
+    try {
+      // pai / mãe -> id
+      let paiId = null, maeId = null;
+      if (tem(X('pai').v)) { const t = normB(X('pai').v); paiId = S.touros.find(x => normB(x.nome) === t || normB(x.brinco) === t)?.id || await resolverBrinco(X('pai').v, q => q.eq('sexo', 'M')); }
+      if (tem(X('mae').v)) maeId = await resolverBrinco(X('mae').v, q => q.eq('sexo', 'F'));
+      rows = await fetchAll(() => { let q = sb.from('v_rebanho').select('id,brinco,sexo,categoria,pasto,pasto_id,idade_meses,status_repro,n_partos,ultimo_peso,data_ultimo_peso,sisbov,chip,data_nascimento,data_entrada,data_desmama').eq('fazenda_id', S.fazAtual).eq('tipo', 'animal');
+        if (F.sit) q = q.eq('situacao', F.sit); if (F.cat.length) q = q.in('categoria', F.cat); if (F.rep.length) q = q.in('status_repro', F.rep); if (F.loc.length) q = q.in('pasto_id', F.loc.map(Number));
+        const fx = (id, col) => { const v = X(id); if (tem(v.de)) q = q.gte(col, v.de); if (tem(v.ate)) q = q.lte(col, v.ate); };
+        fx('idade', 'idade_meses'); fx('nasc', 'data_nascimento'); fx('peso', 'ultimo_peso'); fx('dpeso', 'data_ultimo_peso'); fx('partos', 'n_partos'); fx('ddesm', 'data_desmama');
+        if (tem(X('raca').v)) q = q.eq('raca_id', +X('raca').v); if (tem(X('pel').v)) q = q.eq('pelagem_id', +X('pel').v);
+        for (const k of ['sisbov', 'chip']) { if (X(k).v === 's') q = q.not(k, 'is', null); if (X(k).v === 'n') q = q.is(k, null); }
+        if (X('desm').v === 's') q = q.not('data_desmama', 'is', null); if (X('desm').v === 'n') q = q.is('data_desmama', null);
+        if (paiId) q = q.eq('pai_id', paiId); if (maeId) q = q.eq('mae_id', maeId);
+        return q.order('id'); });
+      // filtros que precisam de outras tabelas
+      const b = X('brinco'), pb = t => { const x = /^([A-Z]) ?(\d+)$/.exec(normB(t)); return x ? [x[1], +x[2]] : null; };
+      if (tem(b.de) || tem(b.ate)) { const de = pb(b.de || ''), at = pb(b.ate || ''); rows = rows.filter(r => { const x = pb(r.brinco); if (!x) return false; if (de && (x[0] < de[0] || (x[0] === de[0] && x[1] < de[1]))) return false; if (at && (x[0] > at[0] || (x[0] === at[0] && x[1] > at[1]))) return false; return true; }); }
+      const ids = () => rows.map(r => r.id);
+      if (tem(X('est').v)) { const ef = new Set((await fetchAll(() => sb.from('estacao_femeas').select('femea_id').eq('estacao_id', +X('est').v).order('id'))).map(x => x.femea_id)); (await fetchAll(() => sb.from('coberturas').select('femea_id').eq('estacao_id', +X('est').v).order('id'))).forEach(x => ef.add(x.femea_id)); rows = rows.filter(r => ef.has(r.id)); }
+      const porData = async (id, tab, col, campo) => { const v = X(id); if (!tem(v.de) && !tem(v.ate)) return; const mp = await ultimoPor(tab, col, campo, ids()); rows = rows.filter(r => { const d = mp.get(r.id); return d && (!tem(v.de) || d >= v.de) && (!tem(v.ate) || d <= v.ate); }); };
+      await porData('uparto', 'partos', 'data', 'femea_id'); await porData('udg', 'coberturas', 'dg1_data', 'femea_id');
+      const en = X('entr').v;
+      if (en === 'compra') rows = rows.filter(r => r.data_entrada && r.data_entrada !== r.data_nascimento);
+      if (en === 'nasc') rows = rows.filter(r => !r.data_entrada || r.data_entrada === r.data_nascimento);
+      if (en === 'transf') { const t = new Set(); const I = ids(); for (let i = 0; i < I.length; i += 300) (await fetchAll(() => sb.from('movimentacoes').select('animal_id').eq('tipo', 'fazenda').eq('fazenda_destino_id', S.fazAtual).in('animal_id', I.slice(i, i + 300)).order('id'))).forEach(x => t.add(x.animal_id)); rows = rows.filter(r => t.has(r.id)); }
+      rows.sort((a, b2) => String(a.brinco).localeCompare(String(b2.brinco), 'pt', { numeric: true }));
+      // resumo
+      const C = {}; rows.forEach(r => C[r.categoria || '—'] = (C[r.categoria || '—'] || 0) + 1); const ps = rows.filter(r => +r.ultimo_peso > 0);
+      cres.innerHTML = `<div class="card" style="display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;margin:12px 0"><span><b class="kpi" style="font-size:30px">${fmtN(rows.length)}</b> animais</span>${Object.entries(C).sort((a, b2) => b2[1] - a[1]).map(([k, n]) => `<span><b style="font-family:var(--fd);font-size:19px">${fmtN(n)}</b> ${esc(k)}</span>`).join('')}${ps.length ? `<span class="mut">peso médio <b style="color:var(--ink)">${f1(ps.reduce((a, r) => a + +r.ultimo_peso, 0) / ps.length)} kg</b> (${fmtN(ps.length)} pesados)</span>` : ''}</div>`
+        + tabelaHTML(COLS, rows.slice(0, 500)) + (rows.length > 500 ? '<p class="mut">Mostrando 500. Exporte para ver todos.</p>' : '');
+      cres.querySelectorAll('[data-fi]').forEach(a => a.onclick = e => { e.preventDefault(); S.fichaId = +a.dataset.fi; render(); });
+    } catch (e) { cres.innerHTML = `<div class="msg e">${esc(ehRede(e) ? 'Precisa de internet para consultar.' : e.message)}</div>`; }
+  };
+  tela();
+}
 
 /* ---------- Estoque ---------- */
 async function vEstoque(m) {

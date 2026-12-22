@@ -1,6 +1,6 @@
 /* Bovinos JR — guarda o app no aparelho para abrir sem internet.
    Ao mudar o index.html, troque o número da versão abaixo para os celulares baixarem a nova. */
-const V = 'bjr-v4';
+const V = 'bjr-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
