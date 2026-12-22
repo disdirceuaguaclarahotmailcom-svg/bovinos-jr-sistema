@@ -356,16 +356,16 @@ const MENUS = [
   ['Tabelas', [['femeas', 'Fêmeas'], ['machos', 'Machos'], ['t:fazendas', 'Fazendas'], ['t:pastos', 'Localidades'], ['t:racas', 'Raças'], ['t:responsaveis', 'Responsáveis e inseminadores'], ['t:contatos', 'Contatos'], ['t:estabelecimentos', 'Estabelecimentos rurais'], ['t:frigorificos', 'Frigoríficos'], ['t:protocolos', 'Tratamentos e protocolos'], ['t:produtos_sanitarios', 'Controle zoosanitário'], ['touros', 'Touros e sêmen'], ['t:lotes', 'Lotes'], ['t:pelagens', 'Pelagens'], ['t:proprietarios', 'Proprietários']]],
   ['Ações', [
     ['Reprodução', [['r:coberturas', 'Coberturas e inseminações'], ['r:dg', 'Diagnósticos de gestação (DG)'], ['est_iatf', 'Estação de monta IATF'], ['est_rep', 'Estação de monta repasse'], ['r:partos', 'Partos e abortos'], ['r:desmama', 'Desmama']]],
-    ['Estoque de animais', [['r:entradas', 'Entradas (compras e nascimentos)'], ['r:vendas', 'Vendas individuais'], ['vlotes', 'Vendas em grupo (lotes)'], ['r:mortes', 'Mortes']]],
+    ['Estoque de animais', [['r:entradas', 'Entradas (compras e transferências)'], ['r:vendas', 'Vendas individuais'], ['vlotes', 'Vendas em grupo (lotes)'], ['r:mortes', 'Mortes']]],
     ['Sêmen', [['x:O sêmen ainda não foi trazido do MultBovinos.', 'Entradas de sêmen'], ['x:O sêmen ainda não foi trazido do MultBovinos.', 'Saídas de sêmen'], ['x:O sêmen ainda não foi trazido do MultBovinos.', 'Estoque nesta fazenda']]],
     ['Movimentação interna', [['r:movfaz', 'Entre fazendas'], ['r:movpasto', 'Entre localidades']]],
     ['Manejo', [['r:pesagens', 'Pesagens'], ['r:vacinas', 'Vacinas e tratamentos']]],
     ['Outros', [['x:As GTAs ainda não foram trazidas do MultBovinos.', 'GTAs'], ['x:Alteração em grupo está na fase 2.', 'Alterações em grupo']]]]],
   ['Estoque de animais', [['painel', 'Painel do rebanho'], ['estoque', 'Por pasto e categoria'], ['arquivo', 'Arquivo e inventário']]],
   ['SISBOV', [['sisbov', 'Animais SISBOV (Papaiz)'], ['sisbovpend', 'Pendências'], ['x:Arquivo para a certificadora — preciso do modelo da certificadora', 'Arquivo para a certificadora'], ['cnpj', 'Vendas via CNPJ']]],
-  ['Relatórios', [['reproducao', 'Prenhez por touro'], ['r:insem', 'Prenhez por inseminador'], ['r:partos', 'Partos e natalidade'], ['r:pesagens', 'Pesagens e ganho de peso'], ['r:desmama', 'Desmama'], ['vlotes', 'Vendas por lote'], ['r:vendas', 'Vendas (por animal)'], ['r:mortes', 'Mortes'], ['r:vacinas', 'Vacinas aplicadas']]],
+  ['Relatórios', [['reproducao', 'Prenhez por touro'], ['r:insem', 'Prenhez por inseminador'], ['r:partos', 'Partos e natalidade'], ['r:pesagens', 'Pesagens e ganho de peso'], ['r:desmama', 'Desmama'], ['vlotes', 'Vendas por lote'], ['r:vendas', 'Vendas (por animal)'], ['r:mortes', 'Mortes'], ['r:vacinas', 'Vacinas aplicadas'], ['reabs', 'Reabsorções']]],
   ['Gráficos', [['x:Gráficos ficam para a próxima versão', 'Em breve']]],
-  ['Sistema', [['Lançar pelo computador', [['importar', 'Importar planilha de IATF'], ['compra', 'Compra / entrada'], ['lancar', 'Lançamentos (tela do celular)']]], ['usuarios', 'Usuários e acessos'], ['historico', 'Histórico de alterações'], ['sair', 'Sair']]]
+  ['Sistema', [['Lançar pelo computador', [['importar', 'Importar planilha de IATF'], ['compra', 'Compra / entrada'], ['lancar', 'Lançamentos (tela do celular)']]], ['usuarios', 'Usuários e acessos'], ['historico', 'Histórico de alterações'], ['backup', 'Backup (baixar tudo)'], ['sair', 'Sair']]]
 ];
 const ordM = it => [...it].sort((a, b) => a[0] === 'sair' ? 1 : b[0] === 'sair' ? -1 : (Array.isArray(a[1]) ? a[0] : a[1]).localeCompare(Array.isArray(b[1]) ? b[0] : b[1], 'pt')).map(x => Array.isArray(x[1]) ? [x[0], ordM(x[1])] : x);
 const ATALHOS = [['femeas', 'Fêmeas'], ['machos', 'Machos'], ['est_iatf', 'Estação IATF'], ['est_rep', 'Repasse'], ['r:coberturas', 'Coberturas'], ['r:dg', 'DG'], ['r:partos', 'Partos'], ['r:pesagens', 'Pesagens'], ['vlotes', 'Vendas']];
@@ -399,7 +399,7 @@ function shellDesktop() {
   if (v.startsWith('t:')) return vTabela(m, v.slice(2));
   if (v.startsWith('r:')) return vRelatorio(m, v.slice(2));
   ({ painel: vPainel, busca: vAnimais, animais: vAnimais, femeas: m2 => vLista(m2, 'F'), machos: m2 => vLista(m2, 'M'), touros: vTouros, reproducao: vRepro, importar: vImportar,
-     compra: vCompra, estoque: vEstoque, arquivo: vArquivo, sisbov: m2 => vSisbov(m2, false), sisbovpend: m2 => vSisbov(m2, true), cnpj: vCnpj, vlotes: vVendasLotes, estacoes: vEstacoes, est_iatf: m2 => vEstacoes(m2, 'iatf'), est_rep: m2 => vEstacoes(m2, 'repasse'), usuarios: vUsuarios, historico: vHistorico, lancar: vLancarDesk }[v] || vPainel)(m);
+     compra: vCompra, estoque: vEstoque, arquivo: vArquivo, sisbov: m2 => vSisbov(m2, false), sisbovpend: m2 => vSisbov(m2, true), cnpj: vCnpj, vlotes: vVendasLotes, estacoes: vEstacoes, est_iatf: m2 => vEstacoes(m2, 'iatf'), est_rep: m2 => vEstacoes(m2, 'repasse'), usuarios: vUsuarios, historico: vHistorico, lancar: vLancarDesk, reabs: vReabs, backup: vBackup }[v] || vPainel)(m);
 }
 
 /* ---------- painel ---------- */
@@ -1040,26 +1040,47 @@ async function vCnpj(m) {
 
 /* ---------- Relatórios por período ---------- */
 const dgR = x => x.dg2_resultado || x.dg1_resultado;
+const ehVacina = n => /^(aftosa|brucelose|carb[uú]nculo|bopriva)$/i.test(String(n || '').trim());
+const grupoVac = r => ehVacina(r.produto?.nome) ? 'Vacinas' : 'Protocolo IATF';
+const nomeDose = r => grupoVac(r) === 'Vacinas' ? `${r.produto?.nome || ''} · ${r.doseN || 1}ª dose` : (r.produto?.nome || '');
+const cnt = f => rs => fmtN(rs.filter(f).length);
+const pesoMed = k => rs => { const p = rs.map(k).filter(v => +v > 0); return p.length ? f1(p.reduce((a, v) => a + +v, 0) / p.length) + ' kg' : '—'; };
 const REL = {
-  coberturas: { t: 'Coberturas e inseminações', tab: 'coberturas', sel: 'data,tipo,fazenda_id,dg1_resultado,dg2_resultado,dg1_data,femea:animais!coberturas_femea_id_fkey(id,brinco),touro:animais!coberturas_touro_id_fkey(brinco,nome),ins:contatos!coberturas_inseminador_id_fkey(nome)',
+  coberturas: { t: 'Coberturas e inseminações', tab: 'coberturas', lote: r => [r.data, r.est?.nome || r.tipo], loteCols: [{ l: 'Prenhes', x: cnt(r => dgR(r) === 'positivo') }, { l: 'Vazias', x: cnt(r => dgR(r) === 'negativo') }, { l: 'Aguardando DG', x: cnt(r => !dgR(r)) }], sel: 'data,tipo,fazenda_id,dg1_resultado,dg2_resultado,dg1_data,est:estacoes_monta(nome),femea:animais!coberturas_femea_id_fkey(id,brinco),touro:animais!coberturas_touro_id_fkey(brinco,nome),ins:contatos!coberturas_inseminador_id_fkey(nome)',
     resumo: r => resumoGrupos(r, [['Por tipo', x => x.tipo], ['Por touro / sêmen', x => x.touro?.nome || x.touro?.brinco || '—'], ['Por inseminador', x => x.ins?.nome || '—']], { dg: dgR }),
     cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Vaca', h: r => `<a href="#" data-fi="${r.femea?.id}"><b>${esc(r.femea?.brinco || '')}</b></a>`, x: r => r.femea?.brinco }, { k: 'tipo', l: 'Tipo' }, { l: 'Touro / sêmen', x: r => r.touro?.nome || r.touro?.brinco || '' }, { l: 'Inseminador', x: r => r.ins?.nome || '' }, { l: 'DG', h: r => dgR(r) ? `<span class="st st-${dgR(r) === 'positivo' ? 'prenhe' : 'vazia'}">${dgR(r) === 'positivo' ? 'prenhe' : 'vazia'}</span>` : '<span class="mut">aguardando</span>', x: r => dgR(r) || 'aguardando' }] },
-  dg: { t: 'Diagnósticos de gestação (DG)', tab: 'coberturas', dcol: 'dg1_data', sel: 'data,tipo,dg1_data,dg1_resultado,dg2_resultado,fazenda_id,femea:animais!coberturas_femea_id_fkey(id,brinco),touro:animais!coberturas_touro_id_fkey(brinco,nome)',
+  dg: { t: 'Diagnósticos de gestação (DG)', tab: 'coberturas', dcol: 'dg1_data', lote: r => [r.dg1_data, 'DG ' + r.tipo], loteCols: [{ l: 'Prenhes', x: cnt(r => dgR(r) === 'positivo') }, { l: 'Vazias', x: cnt(r => dgR(r) === 'negativo') }, { l: 'Taxa', x: rs => { const p = rs.filter(r => dgR(r) === 'positivo').length, v = rs.filter(r => dgR(r) === 'negativo').length; return p + v ? (100 * p / (p + v)).toFixed(1).replace('.', ',') + '%' : '—'; } }], sel: 'data,tipo,dg1_data,dg1_resultado,dg2_resultado,fazenda_id,femea:animais!coberturas_femea_id_fkey(id,brinco),touro:animais!coberturas_touro_id_fkey(brinco,nome)',
     resumo: r => resumoGrupos(r, [['Por tipo de serviço', x => x.tipo], ['Por touro / sêmen', x => x.touro?.nome || x.touro?.brinco || '—']], { dg: dgR }),
     cols: [{ l: 'Data do DG', x: r => fmtD(r.dg1_data) }, { l: 'Vaca', h: r => `<a href="#" data-fi="${r.femea?.id}"><b>${esc(r.femea?.brinco || '')}</b></a>`, x: r => r.femea?.brinco }, { l: 'Serviço', x: r => r.tipo + ' ' + fmtD(r.data) }, { l: 'Touro / sêmen', x: r => r.touro?.nome || r.touro?.brinco || '' }, { l: 'Resultado', x: r => dgR(r) === 'positivo' ? 'prenhe' : 'vazia' }] },
-  entradas: { t: 'Entradas (compras e nascimentos)', tab: 'animais', dcol: 'data_entrada', sel: 'id,brinco,sexo,data_nascimento,data_entrada,situacao', resumo: r => resumoGrupos(r.map(x => ({ ...x, data: x.data_entrada })), [['Por categoria (idade na entrada)', x => sexoN(x.sexo) + ' ' + faixaGTA(x, x.data)], ['Por situação hoje', x => x.situacao]]),
-    cols: [{ l: 'Entrada', x: r => fmtD(r.data_entrada) }, { l: 'Brinco', h: r => `<a href="#" data-fi="${r.id}"><b>${esc(r.brinco)}</b></a>`, x: r => r.brinco }, { l: 'Sexo', x: r => r.sexo }, { l: 'Nascimento', x: r => fmtD(r.data_nascimento) }, { l: 'Situação', x: r => r.situacao }] },
-  movfaz: { t: 'Movimentação entre fazendas', tab: 'movimentacoes', fil: q => q.eq('tipo', 'fazenda'), sel: 'data,fazenda_id,animal:animais(id,brinco,sexo),fo:fazendas!movimentacoes_fazenda_origem_id_fkey(nome),fd:fazendas!movimentacoes_fazenda_destino_id_fkey(nome)', resumo: r => resumoGrupos(r, [['Por destino', x => (x.fd?.nome || '—').replace(/^Fazenda /, '')], ['Por sexo', x => sexoN(x.animal?.sexo)]]),
+  entradas: { t: 'Entradas (compras e transferências)', load: carregaEntradas, lote: r => [r.data, r.tipo], loteCols: [{ l: 'Fêmeas', x: cnt(r => r.sexo === 'F') }, { l: 'Machos', x: cnt(r => r.sexo === 'M') }], resumo: r => resumoGrupos(r, [['Por tipo de entrada', x => x.tipo], ['Por categoria (idade na entrada)', x => sexoN(x.sexo) + ' ' + faixaGTA(x, x.data)]]),
+    cols: [{ l: 'Entrada', x: r => fmtD(r.data) }, { l: 'Tipo', x: r => r.tipo }, { l: 'Brinco', h: r => `<a href="#" data-fi="${r.id}"><b>${esc(r.brinco)}</b></a>`, x: r => r.brinco }, { l: 'Sexo', x: r => r.sexo }, { l: 'Nascimento', x: r => fmtD(r.data_nascimento) }, { l: 'Situação', x: r => r.situacao }] },
+  movfaz: { t: 'Movimentação entre fazendas', tab: 'movimentacoes', lote: r => [r.data, (r.fo?.nome || '').replace(/^Fazenda /, '') + ' → ' + (r.fd?.nome || '').replace(/^Fazenda /, '')], loteCols: [{ l: 'Fêmeas', x: cnt(r => r.animal?.sexo === 'F') }, { l: 'Machos', x: cnt(r => r.animal?.sexo === 'M') }], fil: q => q.eq('tipo', 'fazenda'), sel: 'data,fazenda_id,animal:animais(id,brinco,sexo),fo:fazendas!movimentacoes_fazenda_origem_id_fkey(nome),fd:fazendas!movimentacoes_fazenda_destino_id_fkey(nome)', resumo: r => resumoGrupos(r, [['Por destino', x => (x.fd?.nome || '—').replace(/^Fazenda /, '')], ['Por sexo', x => sexoN(x.animal?.sexo)]]),
     cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', h: r => `<a href="#" data-fi="${r.animal?.id}"><b>${esc(r.animal?.brinco || '')}</b></a>`, x: r => r.animal?.brinco }, { l: 'Origem', x: r => (r.fo?.nome || '').replace(/^Fazenda /, '') }, { l: 'Destino', x: r => (r.fd?.nome || '').replace(/^Fazenda /, '') }] },
-  movpasto: { t: 'Movimentação entre localidades', tab: 'movimentacoes', fil: q => q.eq('tipo', 'pasto'), sel: 'data,fazenda_id,animal:animais(id,brinco,sexo),de:pastos!movimentacoes_pasto_origem_id_fkey(nome),para:pastos!movimentacoes_pasto_destino_id_fkey(nome)', resumo: r => resumoGrupos(r, [['Por destino', x => x.para?.nome || '—'], ['Por origem', x => x.de?.nome || '—']]),
+  movpasto: { t: 'Movimentação entre localidades', tab: 'movimentacoes', lote: r => [r.data, (r.de?.nome || '?') + ' → ' + (r.para?.nome || '?')], loteCols: [{ l: 'Fêmeas', x: cnt(r => r.animal?.sexo === 'F') }, { l: 'Machos', x: cnt(r => r.animal?.sexo === 'M') }], fil: q => q.eq('tipo', 'pasto'), sel: 'data,fazenda_id,animal:animais(id,brinco,sexo),de:pastos!movimentacoes_pasto_origem_id_fkey(nome),para:pastos!movimentacoes_pasto_destino_id_fkey(nome)', resumo: r => resumoGrupos(r, [['Por destino', x => x.para?.nome || '—'], ['Por origem', x => x.de?.nome || '—']]),
     cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', h: r => `<a href="#" data-fi="${r.animal?.id}"><b>${esc(r.animal?.brinco || '')}</b></a>`, x: r => r.animal?.brinco }, { l: 'De', x: r => r.de?.nome || '' }, { l: 'Para', x: r => r.para?.nome || '' }] },
-  partos: { t: 'Partos e natalidade', tab: 'partos', resumo: r => resumoGrupos(r, [['Por tipo de parto', x => x.tipo || '—'], ['Por sexo da cria', x => sexoN(x.cria?.sexo)]]), sel: 'data,tipo,fazenda_id,femea:animais!partos_femea_id_fkey(brinco),cria:animais!partos_cria1_id_fkey(brinco,sexo)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Mãe', x: r => r.femea?.brinco }, { k: 'tipo', l: 'Tipo' }, { l: 'Cria', x: r => r.cria?.brinco || '' }, { l: 'Sexo', x: r => r.cria?.sexo || '' }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }] },
-  pesagens: { t: 'Pesagens', tab: 'pesagens', resumo: resumoPesagens, sel: 'animal_id,data,peso,tipo,fazenda_id,animal:animais(brinco),pasto:pastos(nome)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Peso (kg)', n: 1, x: r => +r.peso }, { k: 'tipo', l: 'Tipo' }, { l: 'Pasto', x: r => r.pasto?.nome || '' }] },
-  desmama: { t: 'Desmama', tab: 'animais', dcol: 'data_desmama', fil: q => q.not('peso_desmama', 'is', null), resumo: resumoDesmama, sel: 'id,brinco,sexo,data_nascimento,data_desmama,peso_desmama,mae_id', depois: maesBrinco, cols: [{ l: 'Data', x: r => fmtD(r.data_desmama) }, { l: 'Brinco', x: r => r.brinco }, { l: 'Sexo', x: r => r.sexo }, { l: 'Nascimento', x: r => fmtD(r.data_nascimento) }, { l: 'Idade (dias)', n: 1, x: r => idadeDias(r) ?? '' }, { l: 'Peso (kg)', n: 1, x: r => +r.peso_desmama }, { l: 'Mãe', x: r => r.mae?.brinco || '' }] },
-  vendas: { t: 'Vendas', tab: 'vendas', resumo: r => resumoGrupos(r, [['Por categoria (idade na venda)', x => sexoN(x.animal?.sexo) + ' ' + faixaGTA(x.animal, x.data)], ['Por motivo', x => x.motivo || '—']], { peso: x => +x.peso || 0, valor: x => +x.valor || 0 }), sel: 'data,peso,valor,motivo,fazenda_id,animal:animais(brinco,sexo,data_nascimento)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Sexo', x: r => r.animal?.sexo }, { l: 'Peso', n: 1, x: r => r.peso ? +r.peso : '' }, { l: 'Valor', n: 1, x: r => r.valor ? +r.valor : '' }, { k: 'motivo', l: 'Motivo' }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }] },
+  partos: { t: 'Partos e natalidade', tab: 'partos', lote: r => [r.data, 'Partos'], loteCols: [{ l: 'Fêmeas', x: cnt(r => r.cria?.sexo === 'F') }, { l: 'Machos', x: cnt(r => r.cria?.sexo === 'M') }, { l: 'Aborto / natimorto', x: cnt(r => ['aborto', 'natimorto'].includes(r.tipo)) }], resumo: r => resumoGrupos(r, [['Por tipo de parto', x => x.tipo || '—'], ['Por sexo da cria', x => sexoN(x.cria?.sexo)]]), sel: 'id,data,tipo,fazenda_id,femea:animais!partos_femea_id_fkey(brinco),cria:animais!partos_cria1_id_fkey(brinco,sexo)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Mãe', x: r => r.femea?.brinco }, { k: 'tipo', l: 'Tipo' }, { l: 'Cria', x: r => r.cria?.brinco || '' }, { l: 'Sexo', x: r => r.cria?.sexo || '' }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }, { l: '', h: r => isAdmin() ? `<button type="button" class="sec" data-pid="${r.id}" style="min-height:32px;padding:4px 10px">Alterar / excluir</button>` : '', x: () => '' }] },
+  pesagens: { t: 'Pesagens', tab: 'pesagens', lote: r => [r.data, r.pasto?.nome || r.tipo || 'Pesagem'], loteCols: [{ l: 'Peso médio', x: pesoMed(r => r.peso) }, { l: 'Arrobas', x: rs => f1(rs.reduce((a, r) => a + (+r.peso || 0), 0) / 30) }], resumo: resumoPesagens, sel: 'animal_id,data,peso,tipo,fazenda_id,animal:animais(brinco),pasto:pastos(nome)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Peso (kg)', n: 1, x: r => +r.peso }, { k: 'tipo', l: 'Tipo' }, { l: 'Pasto', x: r => r.pasto?.nome || '' }] },
+  desmama: { t: 'Desmama', tab: 'animais', dcol: 'data_desmama', lote: r => [r.data_desmama, 'Desmama'], loteCols: [{ l: 'Fêmeas', x: cnt(r => r.sexo === 'F') }, { l: 'Machos', x: cnt(r => r.sexo === 'M') }, { l: 'Peso médio', x: pesoMed(r => r.peso_desmama) }], fil: q => q.not('peso_desmama', 'is', null), resumo: resumoDesmama, sel: 'id,brinco,sexo,data_nascimento,data_desmama,peso_desmama,mae_id', depois: maesBrinco, cols: [{ l: 'Data', x: r => fmtD(r.data_desmama) }, { l: 'Brinco', x: r => r.brinco }, { l: 'Sexo', x: r => r.sexo }, { l: 'Nascimento', x: r => fmtD(r.data_nascimento) }, { l: 'Idade (dias)', n: 1, x: r => idadeDias(r) ?? '' }, { l: 'Peso (kg)', n: 1, x: r => +r.peso_desmama }, { l: 'Mãe', x: r => r.mae?.brinco || '' }] },
+  vendas: { t: 'Vendas', tab: 'vendas', lote: r => [r.data, r.motivo || 'Venda'], loteCols: [{ l: 'Peso médio', x: pesoMed(r => r.peso) }, { l: 'Valor', x: rs => { const v = rs.reduce((a, r) => a + (+r.valor || 0), 0); return v ? fR(v) : '—'; } }], resumo: r => resumoGrupos(r, [['Por categoria (idade na venda)', x => sexoN(x.animal?.sexo) + ' ' + faixaGTA(x.animal, x.data)], ['Por motivo', x => x.motivo || '—']], { peso: x => +x.peso || 0, valor: x => +x.valor || 0 }), sel: 'data,peso,valor,motivo,fazenda_id,animal:animais(brinco,sexo,data_nascimento)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Sexo', x: r => r.animal?.sexo }, { l: 'Peso', n: 1, x: r => r.peso ? +r.peso : '' }, { l: 'Valor', n: 1, x: r => r.valor ? +r.valor : '' }, { k: 'motivo', l: 'Motivo' }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }] },
   mortes: { t: 'Mortes', tab: 'mortes', resumo: r => resumoGrupos(r, [['Por causa', x => x.causa || 'Sem causa informada'], ['Por categoria (idade na morte)', x => sexoN(x.animal?.sexo) + ' ' + faixaGTA(x.animal, x.data)]]), sel: 'data,causa,fazenda_id,animal:animais(brinco,sexo,data_nascimento),pasto:pastos(nome)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Sexo', x: r => r.animal?.sexo }, { k: 'causa', l: 'Causa' }, { l: 'Pasto', x: r => r.pasto?.nome || '' }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }] },
-  vacinas: { t: 'Vacinas aplicadas', tab: 'tratamentos', resumo: r => resumoGrupos(r, [['Por produto', x => x.produto?.nome || '—'], ['Por mês', x => (x.data || '').slice(0, 7).split('-').reverse().join('/')]], { animais: x => x.animal_id }), sel: 'animal_id,data,dose,fazenda_id,animal:animais(brinco),produto:produtos_sanitarios(nome)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Produto', x: r => r.produto?.nome || '' }, { k: 'dose', l: 'Dose' }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }] }
+  vacinas: { t: 'Vacinas aplicadas', tab: 'tratamentos', depois: numeraDoses, lote: r => [r.data, grupoVac(r) + ' · ' + nomeDose(r)], loteCols: [{ l: 'Animais', x: rs => fmtN(new Set(rs.map(r => r.animal_id)).size) }], resumo: r => resumoGrupos(r, [['Por grupo', grupoVac], ['Vacinas por dose', x => grupoVac(x) === 'Vacinas' ? nomeDose(x) : 'Protocolo IATF (todos)']], { animais: x => x.animal_id }), sel: 'animal_id,produto_id,data,dose,dose_num,fazenda_id,animal:animais(brinco),produto:produtos_sanitarios(nome)', cols: [{ l: 'Data', x: r => fmtD(r.data) }, { l: 'Brinco', x: r => r.animal?.brinco }, { l: 'Grupo', x: grupoVac }, { l: 'Produto', x: r => r.produto?.nome || '' }, { l: 'Dose', x: r => grupoVac(r) === 'Vacinas' ? (r.doseN || 1) + 'ª' : (r.dose || '') }, { l: 'Fazenda', x: r => fazNome(r.fazenda_id) }] }
 };
+/* Entradas: só compras (data de entrada diferente do nascimento) e transferências recebidas de outra fazenda */
+async function carregaEntradas(d1, d2, faz) {
+  const a = (await fetchAll(() => { let x = sb.from('animais').select('id,brinco,sexo,data_nascimento,data_entrada,situacao,fazenda_id').eq('tipo', 'animal').gte('data_entrada', d1).lte('data_entrada', d2); if (faz) x = x.eq('fazenda_id', faz); return x.order('id'); }))
+    .filter(x => !x.data_nascimento || x.data_entrada !== x.data_nascimento).map(x => ({ ...x, data: x.data_entrada, tipo: 'Compra' }));
+  const t = await fetchAll(() => { let x = sb.from('movimentacoes').select('id,data,animal:animais(id,brinco,sexo,data_nascimento,situacao),fo:fazendas!movimentacoes_fazenda_origem_id_fkey(nome)').eq('tipo', 'fazenda').gte('data', d1).lte('data', d2); if (faz) x = x.eq('fazenda_destino_id', faz); return x.order('id'); });
+  return [...a, ...t.map(m => ({ id: m.animal?.id, brinco: m.animal?.brinco, sexo: m.animal?.sexo, data_nascimento: m.animal?.data_nascimento, situacao: m.animal?.situacao, data: m.data, tipo: 'Transferência de ' + (m.fo?.nome || '?').replace(/^Fazenda /, '') }))].sort((x, y) => x.data < y.data ? 1 : -1);
+}
+/* Número da dose (1ª, 2ª, 3ª): usa o gravado no lançamento; nos antigos, conta pela ordem das aplicações de cada animal */
+async function numeraDoses(rows) {
+  const falta = rows.filter(r => !r.dose_num && ehVacina(r.produto?.nome));
+  rows.forEach(r => { if (r.dose_num) r.doseN = r.dose_num; });
+  if (!falta.length) return;
+  const ids = [...new Set(falta.map(r => r.animal_id))], prods = [...new Set(falta.map(r => r.produto_id))], maxD = falta.reduce((a, r) => r.data > a ? r.data : a, ''), hist = new Map();
+  for (let i = 0; i < ids.length; i += 300) (await fetchAll(() => sb.from('tratamentos').select('id,animal_id,produto_id,data').in('animal_id', ids.slice(i, i + 300)).in('produto_id', prods).lte('data', maxD).order('data').order('id'))).forEach(t => { const k = t.animal_id + ':' + t.produto_id; if (!hist.has(k)) hist.set(k, []); hist.get(k).push(t.data); });
+  falta.forEach(r => { const h = hist.get(r.animal_id + ':' + r.produto_id) || []; const n = h.filter(d => d < r.data).length + 1; r.doseN = Math.min(n, 9); });
+}
 async function maesBrinco(rows) {
   const ids = [...new Set(rows.map(r => r.mae_id).filter(Boolean))], mp = new Map();
   for (let i = 0; i < ids.length; i += 300) { const { data } = await sb.from('animais').select('id,brinco').in('id', ids.slice(i, i + 300)); (data || []).forEach(a => mp.set(a.id, a.brinco)); }
@@ -1108,11 +1129,98 @@ async function resumoPesagens(rows) {
 async function vRelatorio(m, key) {
   if (key === 'insem') return vInsem(m);
   const R = REL[key]; const ini = new Date(); ini.setMonth(ini.getMonth() - 3);
-  m.innerHTML = `<h1>${R.t}</h1><form id="rf" class="card row" style="align-items:flex-end"><div><label for="rfz">Fazenda</label><select id="rfz">${fazOpts(null, true)}</select></div><div><label for="rd1">De</label><input id="rd1" type="date" value="${ini.toISOString().slice(0, 10)}"></div><div><label for="rd2">Até</label><input id="rd2" type="date" value="${hoje()}"></div><button class="pri">Gerar</button><button type="button" class="sec" id="rexp">Exportar Excel</button></form><div id="rres"></div>`;
-  let rows = [];
+  m.innerHTML = `<h1>${R.t}</h1><form id="rf" class="card row" style="align-items:flex-end"><div><label for="rfz">Fazenda</label><select id="rfz">${fazOpts(null, true)}</select></div><div><label for="rd1">De</label><input id="rd1" type="date" value="${ini.toISOString().slice(0, 10)}"></div><div><label for="rd2">Até</label><input id="rd2" type="date" value="${hoje()}"></div><button class="pri">Gerar</button><button type="button" class="sec" id="rexp">Exportar Excel</button></form><div id="redit"></div><div id="rres"></div>`;
+  let rows = [], gs = [];
   const q = () => { const dc = R.dcol || 'data'; let x = sb.from(R.tab).select(R.sel).gte(dc, rd1.value).lte(dc, rd2.value).order(dc, { ascending: false }); if (rfz.value) x = x.eq('fazenda_id', rfz.value); return R.fil ? R.fil(x) : x; };
-  rf.onsubmit = async e => { e.preventDefault(); rres.innerHTML = '<p class="mut">Gerando…</p>'; try { rows = await fetchAll(q); if (R.depois) await R.depois(rows); const res = R.resumo ? await R.resumo(rows) : ''; rres.onclick = ev => { const a = ev.target.closest('[data-fi]'); if (a) { ev.preventDefault(); S.fichaId = +a.dataset.fi; render(); } }; rres.innerHTML = res + `<p class="mut">${fmtN(rows.length)} registros</p>` + tabelaHTML(R.cols, rows.slice(0, 1000)) + (rows.length > 1000 ? '<p class="mut">Mostrando 1.000. Exporte para ver todos.</p>' : ''); } catch (err) { rres.innerHTML = `<div class="msg e">${esc(err.message)}</div>`; } };
-  rexp.onclick = () => exportar(key, R.cols, rows); rf.requestSubmit();
+  // lote do dia: uma linha por dia + lote, com resumo; tocando abre os animais (Mortes continua individual)
+  const lotes = () => {
+    const G = new Map(); rows.forEach(r => { const [d, l] = R.lote(r); const k = d + '|' + l; if (!G.has(k)) G.set(k, { d, l, rs: [] }); G.get(k).rs.push(r); });
+    gs = [...G.values()].sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : String(a.l).localeCompare(String(b.l), 'pt')); const ex = R.loteCols || [];
+    return `<div class="card scroll" style="padding:0"><table><thead><tr><th>Data</th><th>Lote</th><th class="num">Qtde</th>${ex.map(c => `<th class="num">${esc(c.l)}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${gs.map((g, i) => `<tr class="click" data-g="${i}"><td><b>${fmtD(g.d)}</b></td><td>${esc(g.l)}</td><td class="num"><b>${fmtN(g.rs.length)}</b></td>${ex.map(c => `<td class="num">${esc(c.x(g.rs))}</td>`).join('')}<td class="mut" style="width:28px">▸</td></tr><tr class="hide" data-gd="${i}"><td colspan="${4 + ex.length}" style="padding:6px 0 14px;background:#f6f8f6"></td></tr>`).join('') || `<tr><td colspan="${4 + ex.length}" class="mut">Nada no período</td></tr>`}
+      </tbody></table></div>`;
+  };
+  rf.onsubmit = async e => { e.preventDefault(); rres.innerHTML = '<p class="mut">Gerando…</p>'; redit.innerHTML = '';
+    try { rows = R.load ? await R.load(rd1.value, rd2.value, rfz.value ? +rfz.value : null) : await fetchAll(q); if (R.depois) await R.depois(rows); const res = R.resumo ? await R.resumo(rows) : '';
+      rres.onclick = ev => {
+        const pb = ev.target.closest('[data-pid]'); if (pb) { ev.preventDefault(); editarParto(redit, +pb.dataset.pid, () => rf.requestSubmit()); window.scrollTo(0, 0); return; }
+        const a = ev.target.closest('[data-fi]'); if (a) { ev.preventDefault(); S.fichaId = +a.dataset.fi; render(); return; }
+        const g = ev.target.closest('tr[data-g]'); if (g) { const i = +g.dataset.g, d = rres.querySelector(`tr[data-gd="${i}"]`), ab = d.classList.contains('hide'); d.classList.toggle('hide'); g.lastElementChild.textContent = ab ? '▾' : '▸'; if (ab && !d.firstElementChild.innerHTML) d.firstElementChild.innerHTML = tabelaHTML(R.cols, gs[i].rs); } };
+      rres.innerHTML = res + `<p class="mut">${fmtN(rows.length)} registros${R.lote ? ' · toque no lote para ver os animais' : ''}</p>` + (R.lote ? lotes() : tabelaHTML(R.cols, rows.slice(0, 1000)) + (rows.length > 1000 ? '<p class="mut">Mostrando 1.000. Exporte para ver todos.</p>' : ''));
+    } catch (err) { rres.innerHTML = `<div class="msg e">${esc(err.message)}</div>`; } };
+  rexp.onclick = () => exportar(key, R.lote ? [{ l: 'Lote', x: r => R.lote(r)[1] }, ...R.cols] : R.cols, rows); rf.requestSubmit();
+}
+/* ---------- Reabsorções: só 1 IATF, prenhe no DG e pariu com mais de 303 dias (filho do repasse) ---------- */
+async function vReabs(m) {
+  const ini = new Date(); ini.setFullYear(ini.getFullYear() - 1);
+  m.innerHTML = `<h1>Reabsorções · ${esc((fazSel()[0]?.nome || '').replace(/^Fazenda /, ''))}</h1><form id="raf" class="card row" style="align-items:flex-end"><div><label for="ra1">Partos de</label><input id="ra1" type="date" value="${ini.toISOString().slice(0, 10)}"></div><div><label for="ra2">até</label><input id="ra2" type="date" value="${hoje()}"></div><button class="pri">Gerar</button><button type="button" class="sec" id="raexp">Exportar Excel</button></form>
+    <p class="mut">Conta como reabsorção: vaca com só uma IATF no ciclo, DG prenhe, que pariu com mais de ${PG} dias da IATF (o bezerro é do repasse).</p><div id="rar"></div>`;
+  let L = [];
+  const cols = [{ l: 'Vaca', h: r => `<a href="#" data-fi="${r.fid}"><b>${esc(r.vaca)}</b></a>`, x: r => r.vaca }, { l: 'IATF', x: r => fmtD(r.dia) }, { l: 'Touro / sêmen', x: r => r.touro }, { l: 'Inseminador', x: r => r.ins }, { l: 'Estação', x: r => r.est }, { l: 'Parto', x: r => fmtD(r.parto) }, { l: 'Dias', n: 1, x: r => r.dias }];
+  raf.onsubmit = async e => { e.preventDefault(); rar.innerHTML = '<p class="mut">Calculando…</p>';
+    try {
+      const pts = await fetchAll(() => sb.from('partos').select('id,data,femea_id,femea:animais!partos_femea_id_fkey(brinco)').eq('fazenda_id', S.fazAtual).gte('data', ra1.value).lte('data', ra2.value).order('id'));
+      const ids = [...new Set(pts.map(p => p.femea_id))], cob = [], par = [];
+      for (let i = 0; i < ids.length; i += 200) { const ch = ids.slice(i, i + 200);
+        const [c, pp] = await Promise.all([fetchAll(() => sb.from('coberturas').select('id,femea_id,data,tipo,dg1_resultado,dg2_resultado,estacao_id,est:estacoes_monta(nome),touro:animais!coberturas_touro_id_fkey(brinco,nome),ins:contatos!coberturas_inseminador_id_fkey(nome)').in('femea_id', ch).gte('data', somaDias(ra1.value, -500)).order('id')), fetchAll(() => sb.from('partos').select('femea_id,data').in('femea_id', ch).order('id'))]);
+        cob.push(...c); par.push(...pp); }
+      const T = [];
+      pts.forEach(p => { const ant = par.filter(x => x.femea_id === p.femea_id && x.data < p.data).map(x => x.data).sort().pop() || somaDias(p.data, -420);
+        const ia = cob.filter(c => c.femea_id === p.femea_id && c.data > ant && c.data <= p.data && (c.tipo === 'IATF' || c.tipo === 'IA')).sort((a, b) => a.data < b.data ? -1 : 1);
+        if (ia.length !== 1 || dgR(ia[0]) !== 'positivo') return; const c = ia[0], d = diasEntre(c.data, p.data);
+        T.push({ reab: d > PG, fid: p.femea_id, vaca: p.femea?.brinco || '', dia: c.data, touro: c.touro?.nome || c.touro?.brinco || '—', ins: c.ins?.nome || '—', est: c.est?.nome || '—', parto: p.data, dias: d }); });
+      L = T.filter(x => x.reab);
+      const tab = (tit, k) => { const G = new Map(); T.forEach(x => { const g = G.get(x[k]) || { p: 0, r: 0 }; g.p++; if (x.reab) g.r++; G.set(x[k], g); });
+        return `<div class="card scroll" style="padding:0"><table><thead><tr><th>${tit}</th><th class="num">Pariram da IATF prenhe</th><th class="num">Reabsorções</th><th class="num">%</th></tr></thead><tbody>${[...G.entries()].sort((a, b) => b[1].r - a[1].r || b[1].p - a[1].p).map(([n, g]) => `<tr><td>${esc(n)}</td><td class="num">${fmtN(g.p)}</td><td class="num"><b>${fmtN(g.r)}</b></td><td class="num">${(100 * g.r / g.p).toFixed(1).replace('.', ',')}%</td></tr>`).join('') || '<tr><td colspan="4" class="mut">Nada no período</td></tr>'}</tbody></table></div>`; };
+      rar.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px"><div class="card"><p class="mut" style="margin:0">Partos de IATF prenhe</p><p class="kpi" style="margin:0">${fmtN(T.length)}</p></div><div class="card"><p class="mut" style="margin:0">Reabsorções</p><p class="kpi" style="margin:0;color:#9a6a00">${fmtN(L.length)}</p></div><div class="card"><p class="mut" style="margin:0">Taxa</p><p class="kpi" style="margin:0">${T.length ? (100 * L.length / T.length).toFixed(1).replace('.', ',') + '%' : '—'}</p></div></div>
+        <h2>Resumo</h2><div class="grid g2" style="align-items:start;margin:8px 0 14px">${tab('Por estação', 'est')}${tab('Por touro', 'touro')}${tab('Por inseminador', 'ins')}</div><h2>Vacas com reabsorção · ${fmtN(L.length)}</h2>${tabelaHTML(cols, L)}`;
+      rar.querySelectorAll('[data-fi]').forEach(a => a.onclick = ev => { ev.preventDefault(); S.fichaId = +a.dataset.fi; render(); });
+    } catch (err) { rar.innerHTML = `<div class="msg e">${esc(err.message)}</div>`; } };
+  raexp.onclick = () => exportar('reabsorcoes', cols, L); raf.requestSubmit();
+}
+/* ---------- Backup: baixa todas as tabelas num arquivo (guarde no computador / OneDrive) ---------- */
+const TAB_BKP = ['fazendas', 'pastos', 'lotes', 'racas', 'pelagens', 'proprietarios', 'contatos', 'produtos_sanitarios', 'protocolos', 'protocolo_etapas', 'perfis', 'animais', 'identificacoes_hist', 'estacoes_monta', 'estacao_femeas', 'estacao_touros', 'coberturas', 'partos', 'pesagens', 'medicoes', 'tratamentos', 'movimentacoes', 'vendas_lotes', 'vendas', 'mortes', 'nao_identificados', 'importacoes', 'auditoria'];
+function vBackup(m) {
+  let ult = ''; try { ult = localStorage.getItem('jr_ult_backup') || ''; } catch {}
+  m.innerHTML = `<h1>Backup</h1><div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:720px">
+    <p style="margin:0">Baixa <b>todos os dados</b> do sistema num arquivo só. Guarde no computador e numa nuvem (OneDrive, Google Drive). Recomendado: <b>toda semana</b>.</p>
+    <p class="mut" style="margin:0">Último backup feito neste computador: <b>${ult ? new Date(+ult).toLocaleString('pt-BR') : 'nenhum'}</b></p>
+    <button class="pri" id="bkb" style="align-self:flex-start;min-height:52px">Baixar backup completo</button><div id="bkm"></div></div>`;
+  bkb.onclick = async () => { bkb.disabled = true; const out = { sistema: 'Bovinos JR', gerado: new Date().toISOString(), tabelas: {} };
+    try {
+      for (const [i, t] of TAB_BKP.entries()) { bkm.innerHTML = `<p class="mut">Baixando ${esc(t)} (${i + 1} de ${TAB_BKP.length})…</p>`;
+        try { out.tabelas[t] = await fetchAll(() => sb.from(t).select('*').order('id')); } catch { out.tabelas[t] = await fetchAll(() => sb.from(t).select('*')); } }
+      let blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), ext = 'json';
+      if (window.CompressionStream) { blob = await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob(); ext = 'json.gz'; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-bovinos-jr-${hoje()}.${ext}`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      try { localStorage.setItem('jr_ult_backup', Date.now()); } catch {}
+      const n = Object.values(out.tabelas).reduce((x, v) => x + v.length, 0);
+      bkm.innerHTML = `<div class="msg ok">Backup baixado: ${fmtN(n)} registros em ${TAB_BKP.length} tabelas (${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB). Confira a pasta Downloads.</div>`;
+    } catch (e) { bkm.innerHTML = `<div class="msg e">Não terminou: ${esc(e.message)}</div>`; } bkb.disabled = false; };
+}
+/* ---------- Alterar / excluir parto (celular: quem lançou, no mesmo dia; computador: administrador) ---------- */
+async function editarParto(box, id, depois) {
+  box.innerHTML = '<p class="mut">Abrindo parto…</p>';
+  const { data: p, error } = await sb.from('partos').select('id,data,tipo,pai_id,pai_origem,criado_em,femea:animais!partos_femea_id_fkey(brinco),cria:animais!partos_cria1_id_fkey(id,brinco,sexo,raca_id,pelagem_id,peso_nascimento)').eq('id', id).single();
+  if (error) { box.innerHTML = `<div class="msg e">${esc(ehRede(error) ? 'Precisa de internet para alterar ou excluir parto.' : error.message)}</div>`; return; }
+  const c = p.cria, viva = !!c, op = (v, l, sel) => `<option value="${v}" ${String(sel) === String(v) ? 'selected' : ''}>${l}</option>`;
+  box.innerHTML = `<div class="panel" style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;border-top-color:var(--gold)"><div class="row" style="justify-content:space-between"><h2>Parto da vaca ${esc(p.femea?.brinco || '')}</h2><button type="button" class="sec" id="epx">Fechar</button></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label for="epd">Data</label><input id="epd" type="date" value="${p.data}"></div><div><label>Tipo</label><input value="${esc(p.tipo || '')}" disabled></div></div>
+    ${viva ? `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label for="epb">Número do bezerro</label><input id="epb" value="${esc(c.brinco)}" autocapitalize="characters"></div><div><label for="eps">Sexo</label><select id="eps">${op('F', 'Fêmea', c.sexo)}${op('M', 'Macho', c.sexo)}</select></div>
+      <div><label for="epc">Cor</label><select id="epc">${op('', '—', c.pelagem_id || '')}${op(104, 'Branca', c.pelagem_id)}${op(105, 'Cinza', c.pelagem_id)}</select></div><div><label for="epr">Raça</label><select id="epr">${op('', '—', c.raca_id || '')}${op(236, 'Nelore', c.raca_id)}${op(201, 'Angus', c.raca_id)}${op(262, 'Cruzamento', c.raca_id)}</select></div>
+      <div><label for="epp">Peso ao nascer (kg)</label><input id="epp" inputmode="decimal" value="${c.peso_nascimento ?? ''}"></div></div>` : '<p class="mut" style="margin:0">Parto sem bezerro (aborto ou natimorto).</p>'}
+    <div><label for="eppai">Pai</label><select id="eppai">${op('', !p.pai_id && p.pai_origem ? esc(p.pai_origem) + ' (sem touro definido)' : '— sem pai definido —', '')}${S.touros.map(t => op(t.id, esc(t.nome || t.brinco), p.pai_id)).join('')}</select></div>
+    <p class="mut" style="margin:0">Para trocar o tipo (ex.: normal ↔ aborto) ou a vaca, exclua e lance de novo.</p>
+    <div class="row"><button type="button" class="pri" id="eps1">Salvar alterações</button><button type="button" class="danger" id="epdel">Excluir parto</button><span id="epm"></span></div></div>`;
+  epx.onclick = () => box.innerHTML = '';
+  eps1.onclick = async () => { epm.textContent = 'Salvando…';
+    const pai = eppai.value ? +eppai.value : null, args = { p_id: id, p_data: epd.value, p_pai: pai, p_pai_origem: pai ? (pai === p.pai_id ? p.pai_origem : 'Escolhido na correção') : (!p.pai_id ? p.pai_origem : null) };
+    if (viva) Object.assign(args, { p_brinco: normB(epb.value), p_sexo: eps.value, p_pelagem: epc.value ? +epc.value : null, p_raca: epr.value ? +epr.value : null, p_peso: epp.value ? +String(epp.value).replace(',', '.') : null });
+    const { error: e } = await sb.rpc('alterar_parto', args); if (e) { epm.innerHTML = `<span style="color:var(--eink)">${esc(e.message)}</span>`; return; }
+    box.innerHTML = '<div class="msg ok">Parto alterado.</div>'; sinal(true); depois && depois(); };
+  epdel.onclick = async () => { if (epdel.dataset.c !== '1') { epdel.dataset.c = '1'; epdel.textContent = 'Toque de novo: apaga parto' + (viva ? ' e bezerro' : ''); return; }
+    const { error: e } = await sb.rpc('excluir_parto', { p_id: id }); if (e) { epm.innerHTML = `<span style="color:var(--eink)">${esc(e.message)}</span>`; epdel.dataset.c = ''; epdel.textContent = 'Excluir parto'; return; }
+    box.innerHTML = '<div class="msg ok">Parto excluído. A vaca voltou para prenhe.</div>'; sinal(true); depois && depois(); };
 }
 async function vInsem(m) {
   m.innerHTML = `<h1>Prenhez por inseminador</h1><div class="card row"><select id="ifz" style="width:auto">${fazOpts(S.fazAtual)}</select></div><div id="ires"><p class="mut">Calculando…</p></div>`;
@@ -1305,7 +1413,7 @@ function paiProvavel(c, v, dataParto) {
   return { ...repasse(ia[0].d, `1ª IATF vazia em ${fmtD(ia[0].d)} · filho do repasse`), prev: somaDias(ia[0].d, 311) };
 }
 async function formParto(f) {
-  f.innerHTML = `<div class="row" style="justify-content:space-between"><span id="ppre" class="mut">Carregando vacas prenhes…</span><button type="button" class="sec" id="patu" style="min-height:36px;padding:4px 12px">Atualizar</button></div>
+  f.innerHTML = `<div class="row" style="justify-content:space-between"><span id="ppre" class="mut">Carregando vacas prenhes…</span><div class="row" style="gap:6px"><button type="button" class="sec" id="phoj" style="min-height:36px;padding:4px 12px">Partos de hoje</button><button type="button" class="sec" id="patu" style="min-height:36px;padding:4px 12px">Atualizar</button></div></div><div id="phl"></div>
    <div><label for="fd">Data do parto</label><input id="fd" type="date" value="${hoje()}"></div>
    <div><label for="pb">Vaca (brinco ou chip)</label><input id="pb" class="big" style="font-size:26px;min-height:56px" autocomplete="off" autocapitalize="characters" placeholder="Digite ou passe o leitor"></div>
    <div id="plist"></div><div id="pcard"></div>
@@ -1350,6 +1458,14 @@ async function formParto(f) {
   pb.oninput = () => { V = null; pcard.innerHTML = ''; pcampos.classList.add('hide'); listar(); };
   pb.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const b = plist.querySelector('[data-v]'); if (b && plist.querySelectorAll('[data-v]').length === 1 || (b && normB(pb.value) === normB(C.vacas.find(v => v.id === +b.dataset.v).brinco))) b.click(); } };
   patu.onclick = () => carregar(true);
+  // partos lançados hoje por este usuário: alterar ou excluir (precisa de internet)
+  const partosHoje = async () => { phl.innerHTML = '<p class="mut">Buscando…</p>'; const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const { data, error } = await sb.from('partos').select('id,data,tipo,femea:animais!partos_femea_id_fkey(brinco),cria:animais!partos_cria1_id_fkey(brinco,sexo)').eq('fazenda_id', S.fazAtual).eq('criado_por', S.user.id).gte('criado_em', d0.toISOString()).order('id', { ascending: false });
+    if (error) { phl.innerHTML = `<div class="msg e">${esc(ehRede(error) ? 'Sem internet: para corrigir parto precisa de sinal.' : error.message)}</div>`; return; }
+    phl.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:6px;padding:12px"><div class="row" style="justify-content:space-between"><b>Seus partos de hoje · ${data.length}</b><button type="button" class="sec" id="phx" style="min-height:32px;padding:2px 10px">Fechar</button></div>${data.map(x => `<button type="button" class="sec" data-ep="${x.id}" style="display:flex;justify-content:space-between;width:100%"><span><b>${esc(x.femea?.brinco || '')}</b> → ${esc(x.cria?.brinco || x.tipo)}</span><span class="mut">Alterar ›</span></button>`).join('') || '<p class="mut" style="margin:0">Nenhum parto seu hoje (os que estão na fila sem sinal ainda não aparecem).</p>'}<div id="phe"></div></div>`;
+    phx.onclick = () => phl.innerHTML = '';
+    phl.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => editarParto(phe, +b.dataset.ep, () => { setTimeout(partosHoje, 1200); C = null; carregar(true); })); };
+  phoj.onclick = partosHoje;
   rodape(f, 'Salvar parto', async () => {
     if (!V) throw new Error('Escolha a vaca');
     const viva = !['aborto', 'natimorto'].includes(fti.value);
